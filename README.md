@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+[<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -1372,3 +1372,4 @@
   </script>
 </body>
 </html>
+](https://kanu-makvana.github.io/?gf545#case-studies)
