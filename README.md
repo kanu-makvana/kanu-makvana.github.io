@@ -146,12 +146,13 @@
       transform: translateY(-2px);
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
     }
-    /* 3D Hero Banner */
+    /* 3D Hero Banner with Three.js Canvas */
     #km-portfolio-root .hero {
       position: relative;
       background: linear-gradient(135deg, #07193d 0%, #1d4ed8 65%, #4c1d95 100%) !important;
       color: #ffffff !important;
       padding: 80px 0 92px;
+      min-height: auto !important;
       overflow: hidden;
       perspective: 1200px;
     }
@@ -170,6 +171,13 @@
       grid-template-columns: 1.35fr 0.9fr !important;
       gap: 40px !important;
       align-items: center !important;
+      width: 100% !important;
+    }
+    #km-portfolio-root .hero-grid > div {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      float: none !important;
     }
     #km-portfolio-root .hero-pill {
       display: inline-flex;
@@ -265,12 +273,14 @@
       padding: 28px;
       box-shadow: 0 20px 50px rgba(7, 25, 61, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.6);
-      width: 100%;
+      margin-top: 0 !important;
+      align-self: center !important;
     }
     #km-portfolio-root .hero-card h3 {
       font-size: 1.15rem;
       color: var(--blue-dark) !important;
       margin-bottom: 6px;
+      transform: translateZ(18px);
     }
     #km-portfolio-root .hero-card p.card-sub {
       font-size: 0.88rem;
@@ -298,7 +308,7 @@
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
     #km-portfolio-root .info-list li:hover {
-      transform: translateX(3px);
+      transform: translateZ(12px) translateX(3px);
       border-color: var(--blue-bright);
     }
     #km-portfolio-root .info-label {
@@ -318,7 +328,7 @@
     #km-portfolio-root .info-val a:hover {
       text-decoration: underline !important;
     }
-    /* Highlights Strip */
+    /* Highlights Strip with 3D Pop */
     #km-portfolio-root .highlights-strip {
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-light);
@@ -357,6 +367,7 @@
     /* Sections */
     #km-portfolio-root section {
       padding: 76px 0;
+      min-height: auto !important;
       perspective: 1200px;
     }
     #km-portfolio-root .section-alt {
@@ -483,7 +494,7 @@
       transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
     #km-portfolio-root .skill-chip:hover {
-      transform: translateY(-2px);
+      transform: translateY(-2px) translateZ(10px);
       background: #ffffff;
       border-color: var(--blue-bright);
     }
@@ -537,7 +548,7 @@
       color: #e0e7ff !important;
       font-size: 0.94rem;
     }
-    /* Experience Timeline */
+    /* Experience Timeline with 3D Depth */
     #km-portfolio-root .exp-stack {
       display: flex;
       flex-direction: column;
@@ -585,7 +596,7 @@
     #km-portfolio-root .exp-bullets li {
       margin-bottom: 6px;
     }
-    /* SEO Workflow Grid */
+    /* How I Work - SEO Workflow Grid */
     #km-portfolio-root .workflow-grid {
       display: grid !important;
       grid-template-columns: repeat(3, 1fr) !important;
@@ -622,7 +633,7 @@
       font-size: 0.9rem;
       color: var(--text-body);
     }
-    /* Case Studies Grid */
+    /* Proven Results Case Studies Grid */
     #km-portfolio-root .cases-grid {
       display: grid !important;
       grid-template-columns: repeat(2, 1fr) !important;
@@ -682,15 +693,15 @@
       padding-top: 10px;
       border-top: 1px solid var(--border-light);
     }
-    /* 3D Scroll Reveal Animation */
+    /* Keep reveal elements visible so no empty space appears */
     #km-portfolio-root .reveal-3d {
-      opacity: 0;
-      transform: perspective(1000px) rotateX(10deg) translateY(32px);
-      transition: opacity 0.65s ease-out, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 1 !important;
+      transform: none !important;
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
     #km-portfolio-root .reveal-3d.is-visible {
-      opacity: 1;
-      transform: perspective(1000px) rotateX(0deg) translateY(0);
+      opacity: 1 !important;
+      transform: none !important;
     }
     /* Footer */
     #km-portfolio-root footer {
@@ -732,6 +743,46 @@
       font-size: 0.84rem;
       color: #94a3b8 !important;
     }
+
+    /* Strip theme pseudo-elements that break CSS grids */
+    #km-portfolio-root .hero-grid::before,
+    #km-portfolio-root .hero-grid::after,
+    #km-portfolio-root .highlights-grid::before,
+    #km-portfolio-root .highlights-grid::after,
+    #km-portfolio-root .two-col::before,
+    #km-portfolio-root .two-col::after,
+    #km-portfolio-root .workflow-grid::before,
+    #km-portfolio-root .workflow-grid::after,
+    #km-portfolio-root .cases-grid::before,
+    #km-portfolio-root .cases-grid::after,
+    #km-portfolio-root .visual-3d-banner::before,
+    #km-portfolio-root .visual-3d-banner::after,
+    #km-portfolio-root .skills-grid::before,
+    #km-portfolio-root .skills-grid::after,
+    #km-portfolio-root .tools-list::before,
+    #km-portfolio-root .tools-list::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    /* Clean up theme heading underlines and extra top spacers */
+    #km-portfolio-root h1,
+    #km-portfolio-root h2,
+    #km-portfolio-root h3 {
+      border: none !important;
+      padding-bottom: 0 !important;
+    }
+    #km-portfolio-root h1::after,
+    #km-portfolio-root h2::after {
+      content: none !important;
+      display: none !important;
+    }
+    .entry-header,
+    .page-header,
+    .site-header + .wp-block-spacer {
+      display: none !important;
+    }
+
     @media (max-width: 960px) {
       #km-portfolio-root .hero-grid,
       #km-portfolio-root .two-col,
@@ -754,33 +805,6 @@
         grid-template-columns: 1fr !important;
       }
     }
-    @media (max-width: 600px) {
-      #km-portfolio-root .skills-grid,
-      #km-portfolio-root .tools-list,
-      #km-portfolio-root .highlights-grid {
-        grid-template-columns: 1fr !important;
-      }
-    }
-
-    /* YAHAN ADD KAREIN */
-    #km-portfolio-root .hero-grid {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr) !important;
-      gap: 32px !important;
-      align-items: center !important;
-    }
-
-    #km-portfolio-root .hero-card {
-      margin-top: 0 !important;
-      align-self: center !important;
-    }
-
-    /* WordPress / Theme ka extra top margin/padding hatane ke liye */
-    .entry-header,
-    .page-header,
-    .site-header + .wp-block-spacer {
-      display: none !important;
-    }
   </style>
 </head>
 <body>
@@ -796,7 +820,6 @@
         </div>
       </div>
     </div>
-
     <!-- Main Header -->
     <header>
       <div class="container nav-inner">
@@ -814,7 +837,6 @@
         <a href="#contact" class="btn-cta">Contact Me</a>
       </div>
     </header>
-
     <!-- Hero Section with Live 3D Particle Network -->
     <section class="hero" id="summary">
       <canvas id="hero-3d-canvas"></canvas>
@@ -855,7 +877,6 @@
         </div>
       </div>
     </section>
-
     <!-- Quick Highlights Strip -->
     <div class="highlights-strip">
       <div class="container highlights-grid">
@@ -877,7 +898,6 @@
         </div>
       </div>
     </div>
-
     <!-- Skills & Tools Section -->
     <section id="skills">
       <div class="container">
@@ -886,7 +906,6 @@
           <h2>SEO, GEO/AEO Skills &amp; Tools</h2>
           <p>Comprehensive capabilities across search optimization, AI answer visibility, technical performance, reporting, and workflow automation.</p>
         </div>
-
         <!-- 3D Isometric Search & AI Visibility Stack Visual -->
         <div class="visual-3d-banner tilt-3d reveal-3d">
           <div class="visual-3d-copy">
@@ -914,24 +933,28 @@
                   <stop offset="100%" stop-color="#312e81" />
                 </linearGradient>
               </defs>
+              <!-- Bottom Isometric Plate: Technical SEO -->
               <g class="iso-layer-3">
                 <polygon points="160,122 265,160 160,198 55,160" fill="url(#gradBot)" stroke="#60a5fa" stroke-width="1.5" />
                 <polygon points="55,160 160,198 160,208 55,170" fill="#172554" />
                 <polygon points="265,160 160,198 160,208 265,170" fill="#1e1b4b" />
                 <text x="160" y="164" text-anchor="middle" fill="#bfdbfe" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">TECHNICAL SEO &amp; CRAWL</text>
               </g>
+              <!-- Middle Isometric Plate: AEO & Schema -->
               <g class="iso-layer-2">
                 <polygon points="160,78 265,116 160,154 55,116" fill="url(#gradMid)" stroke="#93c5fd" stroke-width="1.5" fill-opacity="0.92" />
                 <polygon points="55,116 160,154 160,163 55,125" fill="#1d4ed8" />
                 <polygon points="265,116 160,154 160,163 265,125" fill="#5b21b6" />
                 <text x="160" y="120" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">AEO &amp; ENTITY SCHEMA</text>
               </g>
+              <!-- Top Isometric Plate: GEO & AI Search -->
               <g class="iso-layer-1">
                 <polygon points="160,34 265,72 160,110 55,72" fill="url(#gradTop)" stroke="#e0f2fe" stroke-width="1.8" fill-opacity="0.95" />
                 <polygon points="55,72 160,110 160,118 55,80" fill="#0284c7" />
                 <polygon points="265,72 160,110 160,118 265,80" fill="#4f46e5" />
                 <text x="160" y="76" text-anchor="middle" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">GEO &amp; AI VISIBILITY</text>
               </g>
+              <!-- Floating 3D Signal Nodes -->
               <g class="iso-orb">
                 <circle cx="160" cy="18" r="6" fill="#38bdf8" />
                 <line x1="160" y1="24" x2="160" y2="34" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="2 2" />
@@ -941,7 +964,6 @@
             </svg>
           </div>
         </div>
-
         <div class="two-col">
           <div class="box-card tilt-3d reveal-3d">
             <h3>Core SEO &amp; Digital Marketing Skills</h3>
@@ -991,7 +1013,6 @@
         </div>
       </div>
     </section>
-
     <!-- Gradient Callout Band -->
     <div class="gradient-band">
       <div class="container gradient-band-inner">
@@ -1002,7 +1023,6 @@
         <a href="https://www.linkedin.com/in/kanu-makvana/" target="_blank" rel="noopener noreferrer" class="btn-white">Connect on LinkedIn</a>
       </div>
     </div>
-
     <!-- Professional Experience Section -->
     <section id="experience" class="section-alt">
       <div class="container">
@@ -1039,7 +1059,6 @@
               <li>Optimize internal linking, website architecture, metadata, headings, and other on-page elements to improve crawlability, relevance, and user experience.</li>
             </ul>
           </div>
-
           <div class="exp-item tilt-3d reveal-3d">
             <div class="exp-top">
               <div>
@@ -1057,7 +1076,6 @@
               <li>Identified website optimization opportunities and supported ongoing SEO campaigns.</li>
             </ul>
           </div>
-
           <div class="exp-item tilt-3d reveal-3d">
             <div class="exp-top">
               <div>
@@ -1077,7 +1095,6 @@
               <li>Prepared SEO performance reports and identified opportunities for continuous optimization.</li>
             </ul>
           </div>
-
           <div class="exp-item tilt-3d reveal-3d">
             <div class="exp-top">
               <div>
@@ -1097,7 +1114,6 @@
         </div>
       </div>
     </section>
-
     <!-- How I Work – SEO Workflow Section -->
     <section id="workflow">
       <div class="container">
@@ -1155,7 +1171,6 @@
         </div>
       </div>
     </section>
-
     <!-- Proven Results Case Studies Section -->
     <section id="case-studies" class="section-alt">
       <div class="container">
@@ -1165,6 +1180,7 @@
           <p>Industry-focused SEO work across recruitment, e-commerce, healthcare, dental, hospitality, and photography.</p>
         </div>
         <div class="cases-grid">
+          <!-- 01 -->
           <div class="case-card tilt-3d reveal-3d">
             <div>
               <div class="case-top">
@@ -1178,7 +1194,7 @@
             </div>
             <div class="case-ref">rent-awesome-people.de</div>
           </div>
-
+          <!-- 02 -->
           <div class="case-card tilt-3d reveal-3d">
             <div>
               <div class="case-top">
@@ -1192,7 +1208,7 @@
             </div>
             <div class="case-ref">ESMOĞ-Shop</div>
           </div>
-
+          <!-- 03 -->
           <div class="case-card tilt-3d reveal-3d">
             <div>
               <div class="case-top">
@@ -1206,7 +1222,7 @@
             </div>
             <div class="case-ref">32 Dental Practice</div>
           </div>
-
+          <!-- 04 -->
           <div class="case-card tilt-3d reveal-3d">
             <div>
               <div class="case-top">
@@ -1220,7 +1236,7 @@
             </div>
             <div class="case-ref">Riverside</div>
           </div>
-
+          <!-- 05 -->
           <div class="case-card tilt-3d reveal-3d">
             <div>
               <div class="case-top">
@@ -1234,7 +1250,7 @@
             </div>
             <div class="case-ref">Lovelace Family Dentistry</div>
           </div>
-
+          <!-- 06 -->
           <div class="case-card tilt-3d reveal-3d">
             <div>
               <div class="case-top">
@@ -1248,7 +1264,7 @@
             </div>
             <div class="case-ref">Tourbier</div>
           </div>
-
+          <!-- 07 -->
           <div class="case-card tilt-3d reveal-3d">
             <div>
               <div class="case-top">
@@ -1262,7 +1278,7 @@
             </div>
             <div class="case-ref">Peninsula Dental Implant Center</div>
           </div>
-
+          <!-- 08 -->
           <div class="case-card tilt-3d reveal-3d">
             <div>
               <div class="case-top">
@@ -1279,7 +1295,6 @@
         </div>
       </div>
     </section>
-
     <!-- Footer -->
     <footer>
       <div class="container">
@@ -1301,7 +1316,6 @@
       </div>
     </footer>
   </div>
-
   <!-- 3D Interactions & Three.js Hero Animation Script -->
   <script>
     // 1. Three.js 3D Search & AI Knowledge Network in Hero Section
@@ -1315,7 +1329,7 @@
       const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(hero.clientWidth, hero.clientHeight);
-
+      // Wireframe 3D Icosahedron (Represents Global Search & AI Entity Graph)
       const group = new THREE.Group();
       scene.add(group);
       const geo = new THREE.IcosahedronGeometry(14, 1);
@@ -1328,7 +1342,7 @@
       const mesh = new THREE.Mesh(geo, wireMat);
       mesh.position.set(10, 0, -4);
       group.add(mesh);
-
+      // Glowing Particles around the Sphere
       const particlesCount = 90;
       const positions = new Float32Array(particlesCount * 3);
       for (let i = 0; i < particlesCount * 3; i += 3) {
@@ -1346,7 +1360,6 @@
       });
       const particles = new THREE.Points(partGeo, partMat);
       group.add(particles);
-
       let mouseX = 0;
       let mouseY = 0;
       window.addEventListener('mousemove', (e) => {
@@ -1369,8 +1382,7 @@
       }
       animate();
     })();
-
-    // 2. Fixed Interactive 3D Mouse Tilt on Cards
+    // 2. Interactive 3D Mouse Tilt on Cards
     document.querySelectorAll('#km-portfolio-root .tilt-3d').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
@@ -1386,7 +1398,6 @@
         card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)';
       });
     });
-
     // 3. 3D Scroll Reveal Observer
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -1394,7 +1405,7 @@
           entry.target.classList.add('is-visible');
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.01 });
     document.querySelectorAll('#km-portfolio-root .reveal-3d').forEach((el) => observer.observe(el));
   </script>
 </body>
