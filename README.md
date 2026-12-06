@@ -754,6 +754,33 @@
         grid-template-columns: 1fr !important;
       }
     }
+    @media (max-width: 600px) {
+      #km-portfolio-root .skills-grid,
+      #km-portfolio-root .tools-list,
+      #km-portfolio-root .highlights-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* YAHAN ADD KAREIN */
+    #km-portfolio-root .hero-grid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr) !important;
+      gap: 32px !important;
+      align-items: center !important;
+    }
+
+    #km-portfolio-root .hero-card {
+      margin-top: 0 !important;
+      align-self: center !important;
+    }
+
+    /* WordPress / Theme ka extra top margin/padding hatane ke liye */
+    .entry-header,
+    .page-header,
+    .site-header + .wp-block-spacer {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
