@@ -12,12 +12,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
+  <!-- Three.js for Lightweight 3D Hero Canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
   <style>
     :root {
       --blue-dark: #0b2559;
       --blue-primary: #1d4ed8;
       --blue-bright: #2563eb;
       --purple-accent: #6d28d9;
+      --cyan-glow: #38bdf8;
       --bg-page: #f8fafc;
       --bg-surface: #ffffff;
       --bg-tint: #eef4ff;
@@ -27,6 +31,7 @@
       --border-light: #e2e8f0;
       --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --shadow-3d: 0 24px 48px rgba(11, 37, 89, 0.16);
     }
 
     * {
@@ -41,6 +46,7 @@
       background-color: var(--bg-page);
       color: var(--text-dark);
       line-height: 1.65;
+      overflow-x: hidden;
     }
 
     h1, h2, h3, h4, .logo {
@@ -57,6 +63,8 @@
       max-width: 1140px;
       margin: 0 auto;
       padding: 0 24px;
+      position: relative;
+      z-index: 2;
     }
 
     /* Top Utility Bar */
@@ -65,6 +73,8 @@
       color: #e2e8f0;
       font-size: 0.82rem;
       padding: 8px 0;
+      position: relative;
+      z-index: 101;
     }
 
     .top-bar-inner {
@@ -91,8 +101,8 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-light);
     }
 
@@ -137,20 +147,35 @@
       font-size: 0.88rem;
       padding: 10px 20px;
       border-radius: 8px;
-      transition: background 0.2s, transform 0.2s;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.2s;
       display: inline-block;
     }
 
     .btn-cta:hover {
       background: var(--blue-primary);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
     }
 
-    /* Hero Banner */
+    /* 3D Hero Banner with Three.js Canvas */
     .hero {
-      background: linear-gradient(135deg, #0b2559 0%, #1d4ed8 65%, #5b21b6 100%);
+      position: relative;
+      background: linear-gradient(135deg, #07193d 0%, #1d4ed8 65%, #4c1d95 100%);
       color: #ffffff;
-      padding: 76px 0 88px;
+      padding: 80px 0 92px;
+      overflow: hidden;
+      perspective: 1200px;
+    }
+
+    #hero-3d-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.85;
     }
 
     .hero-grid {
@@ -161,14 +186,26 @@
     }
 
     .hero-pill {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 18px;
+      animation: floatY 4s ease-in-out infinite;
+    }
+
+    .hero-pill .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
     }
 
     .hero h1 {
@@ -176,6 +213,7 @@
       font-weight: 800;
       line-height: 1.15;
       margin-bottom: 12px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
     }
 
     .hero-role {
@@ -205,38 +243,60 @@
       font-size: 0.92rem;
       padding: 12px 24px;
       border-radius: 8px;
-      transition: transform 0.2s;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
       display: inline-block;
     }
 
     .btn-white:hover {
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
     }
 
     .btn-ghost-light {
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(6px);
       font-weight: 600;
       font-size: 0.92rem;
       padding: 12px 24px;
       border-radius: 8px;
+      transition: transform 0.25s ease, background 0.2s;
       display: inline-block;
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* 3D Interactive Tilt Cards */
+    .tilt-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      will-change: transform;
+    }
+
+    .tilt-3d:hover {
+      box-shadow: var(--shadow-3d);
     }
 
     /* Quick Contact Card in Hero */
     .hero-card {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
       color: var(--text-dark);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 28px;
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 20px 50px rgba(7, 25, 61, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.6);
     }
 
     .hero-card h3 {
       font-size: 1.15rem;
       color: var(--blue-dark);
       margin-bottom: 6px;
+      transform: translateZ(18px);
     }
 
     .hero-card p.card-sub {
@@ -262,6 +322,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .info-list li:hover {
+      transform: translateZ(12px) translateX(3px);
+      border-color: var(--blue-bright);
     }
 
     .info-label {
@@ -285,11 +351,12 @@
       text-decoration: underline;
     }
 
-    /* Highlights Strip */
+    /* Highlights Strip with 3D Pop */
     .highlights-strip {
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-light);
       padding: 28px 0;
+      perspective: 1000px;
     }
 
     .highlights-grid {
@@ -297,6 +364,20 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 20px;
       text-align: center;
+    }
+
+    .highlight-box {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .highlight-box:hover {
+      transform: translateY(-6px) rotateX(6deg);
+      box-shadow: var(--shadow-md);
+      border-color: #bfdbfe;
     }
 
     .highlight-box strong {
@@ -314,7 +395,8 @@
 
     /* Sections */
     section {
-      padding: 72px 0;
+      padding: 76px 0;
+      perspective: 1200px;
     }
 
     .section-alt {
@@ -352,6 +434,96 @@
     .section-header p {
       color: var(--text-body);
       font-size: 0.96rem;
+    }
+
+    /* 3D Isometric Architecture Visual Showcase */
+    .visual-3d-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border-radius: 18px;
+      padding: 28px 34px;
+      margin-bottom: 34px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .visual-3d-copy h3 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .visual-3d-copy p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .layer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .layer-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .iso-svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .iso-layer-1 {
+      animation: floatLayer1 4.5s ease-in-out infinite;
+    }
+
+    .iso-layer-2 {
+      animation: floatLayer2 4.5s ease-in-out infinite;
+    }
+
+    .iso-layer-3 {
+      animation: floatLayer3 4.5s ease-in-out infinite;
+    }
+
+    .iso-orb {
+      animation: pulseOrb 3s ease-in-out infinite;
+    }
+
+    @keyframes floatLayer1 {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes floatLayer2 {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes floatLayer3 {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    @keyframes pulseOrb {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
 
     /* Skills & Tools Grid */
@@ -395,6 +567,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .skill-chip:hover {
+      transform: translateY(-2px) translateZ(10px);
+      background: #ffffff;
+      border-color: var(--blue-bright);
     }
 
     .skill-chip::before {
@@ -418,6 +597,12 @@
       padding: 11px 13px;
       font-size: 0.87rem;
       font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tool-badge:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.14);
     }
 
     /* Gradient Banner Callout */
@@ -425,6 +610,8 @@
       background: linear-gradient(90deg, #1d4ed8 0%, #6d28d9 100%);
       color: #ffffff;
       padding: 44px 0;
+      position: relative;
+      overflow: hidden;
     }
 
     .gradient-band-inner {
@@ -446,18 +633,18 @@
       font-size: 0.94rem;
     }
 
-    /* Experience Timeline */
+    /* Experience Timeline with 3D Depth */
     .exp-stack {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
 
     .exp-item {
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-left: 4px solid var(--blue-bright);
-      border-radius: 12px;
+      border-left: 5px solid var(--blue-bright);
+      border-radius: 14px;
       padding: 26px 28px;
       box-shadow: var(--shadow-sm);
     }
@@ -515,12 +702,6 @@
       border-radius: 14px;
       padding: 24px;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.2s, border-color 0.2s;
-    }
-
-    .workflow-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--blue-bright);
     }
 
     .step-num {
@@ -575,6 +756,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      margin-bottom: 8px;
     }
 
     .case-index {
@@ -597,6 +779,7 @@
       font-size: 1.2rem;
       font-weight: 800;
       color: var(--blue-dark);
+      margin-bottom: 10px;
     }
 
     .case-detail {
@@ -615,6 +798,18 @@
       color: var(--blue-bright);
       padding-top: 10px;
       border-top: 1px solid var(--border-light);
+    }
+
+    /* 3D Scroll Reveal Animation */
+    .reveal-3d {
+      opacity: 0;
+      transform: perspective(1000px) rotateX(10deg) translateY(32px);
+      transition: opacity 0.65s ease-out, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-3d.is-visible {
+      opacity: 1;
+      transform: perspective(1000px) rotateX(0deg) translateY(0);
     }
 
     /* Footer */
@@ -661,7 +856,7 @@
     }
 
     @media (max-width: 960px) {
-      .hero-grid, .two-col, .workflow-grid, .cases-grid {
+      .hero-grid, .two-col, .workflow-grid, .cases-grid, .visual-3d-banner {
         grid-template-columns: 1fr;
       }
       .highlights-grid {
@@ -711,11 +906,12 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
+  <!-- Hero Section with Live 3D Particle Network -->
   <section class="hero" id="summary">
+    <canvas id="hero-3d-canvas"></canvas>
     <div class="container hero-grid">
       <div>
-        <span class="hero-pill">SEO • GEO • AEO • AI SEO Automation</span>
+        <span class="hero-pill"><span class="pulse-dot"></span> SEO • GEO • AEO • AI SEO Automation</span>
         <h1>Kanu Makvana</h1>
         <div class="hero-role">SR. SEO EXECUTIVE | GEO &amp; AEO SPECIALIST</div>
         <p>
@@ -727,7 +923,7 @@
         </div>
       </div>
 
-      <div class="hero-card" id="contact">
+      <div class="hero-card tilt-3d" id="contact">
         <h3>Profile &amp; Direct Contact</h3>
         <p class="card-sub">Sr. SEO Executive | GEO &amp; AEO Specialist</p>
         <ul class="info-list">
@@ -755,19 +951,19 @@
   <!-- Quick Highlights Strip -->
   <div class="highlights-strip">
     <div class="container highlights-grid">
-      <div class="highlight-box">
+      <div class="highlight-box reveal-3d">
         <strong>3.8+ Years</strong>
         <span>SEO &amp; Search Growth</span>
       </div>
-      <div class="highlight-box">
+      <div class="highlight-box reveal-3d">
         <strong>GEO &amp; AEO</strong>
         <span>AI Search Visibility</span>
       </div>
-      <div class="highlight-box">
+      <div class="highlight-box reveal-3d">
         <strong>Looker &amp; GA4</strong>
         <span>Analytics &amp; Dashboards</span>
       </div>
-      <div class="highlight-box">
+      <div class="highlight-box reveal-3d">
         <strong>Apps Script</strong>
         <span>AI SEO Automation</span>
       </div>
@@ -777,14 +973,73 @@
   <!-- Skills & Tools Section -->
   <section id="skills">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal-3d">
         <span class="eyebrow">Core Competencies</span>
         <h2>SEO, GEO/AEO Skills &amp; Tools</h2>
         <p>Comprehensive capabilities across search optimization, AI answer visibility, technical performance, reporting, and workflow automation.</p>
       </div>
 
+      <!-- 3D Isometric Search & AI Visibility Stack Visual -->
+      <div class="visual-3d-banner tilt-3d reveal-3d">
+        <div class="visual-3d-copy">
+          <h3>3-Layer Search &amp; AI Visibility Architecture</h3>
+          <p>Combining Technical SEO foundations with structured Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) for modern AI search ecosystems.</p>
+          <div class="layer-tags">
+            <span class="layer-tag">Layer 3: GEO &amp; LLM Citations</span>
+            <span class="layer-tag">Layer 2: AEO &amp; Entity Schema</span>
+            <span class="layer-tag">Layer 1: Technical &amp; Core Web Vitals</span>
+          </div>
+        </div>
+        <div class="iso-svg-wrap">
+          <svg width="310" height="215" viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="3D Isometric SEO GEO AEO Stack">
+            <defs>
+              <linearGradient id="gradTop" x1="60" y1="30" x2="260" y2="110" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#818cf8" />
+              </linearGradient>
+              <linearGradient id="gradMid" x1="60" y1="80" x2="260" y2="160" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+              <linearGradient id="gradBot" x1="60" y1="125" x2="260" y2="205" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1e3a8a" />
+                <stop offset="100%" stop-color="#312e81" />
+              </linearGradient>
+            </defs>
+            <!-- Bottom Isometric Plate: Technical SEO -->
+            <g class="iso-layer-3">
+              <polygon points="160,122 265,160 160,198 55,160" fill="url(#gradBot)" stroke="#60a5fa" stroke-width="1.5" />
+              <polygon points="55,160 160,198 160,208 55,170" fill="#172554" />
+              <polygon points="265,160 160,198 160,208 265,170" fill="#1e1b4b" />
+              <text x="160" y="164" text-anchor="middle" fill="#bfdbfe" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">TECHNICAL SEO &amp; CRAWL</text>
+            </g>
+            <!-- Middle Isometric Plate: AEO & Schema -->
+            <g class="iso-layer-2">
+              <polygon points="160,78 265,116 160,154 55,116" fill="url(#gradMid)" stroke="#93c5fd" stroke-width="1.5" fill-opacity="0.92" />
+              <polygon points="55,116 160,154 160,163 55,125" fill="#1d4ed8" />
+              <polygon points="265,116 160,154 160,163 265,125" fill="#5b21b6" />
+              <text x="160" y="120" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">AEO &amp; ENTITY SCHEMA</text>
+            </g>
+            <!-- Top Isometric Plate: GEO & AI Search -->
+            <g class="iso-layer-1">
+              <polygon points="160,34 265,72 160,110 55,72" fill="url(#gradTop)" stroke="#e0f2fe" stroke-width="1.8" fill-opacity="0.95" />
+              <polygon points="55,72 160,110 160,118 55,80" fill="#0284c7" />
+              <polygon points="265,72 160,110 160,118 265,80" fill="#4f46e5" />
+              <text x="160" y="76" text-anchor="middle" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">GEO &amp; AI VISIBILITY</text>
+            </g>
+            <!-- Floating 3D Signal Nodes -->
+            <g class="iso-orb">
+              <circle cx="160" cy="18" r="6" fill="#38bdf8" />
+              <line x1="160" y1="24" x2="160" y2="34" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="2 2" />
+              <circle cx="42" cy="95" r="4" fill="#a78bfa" />
+              <circle cx="278" cy="95" r="4" fill="#38bdf8" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
       <div class="two-col">
-        <div class="box-card">
+        <div class="box-card tilt-3d reveal-3d">
           <h3>Core SEO &amp; Digital Marketing Skills</h3>
           <div class="skills-grid">
             <div class="skill-chip">Technical SEO</div>
@@ -813,7 +1068,7 @@
           </div>
         </div>
 
-        <div class="box-card">
+        <div class="box-card tilt-3d reveal-3d">
           <h3>Tools &amp; Platforms</h3>
           <div class="tools-list">
             <div class="tool-badge">Google Search Console</div>
@@ -848,14 +1103,14 @@
   <!-- Professional Experience Section -->
   <section id="experience" class="section-alt">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal-3d">
         <span class="eyebrow">Career History</span>
         <h2>Professional Experience</h2>
         <p>Role-by-role breakdown of SEO strategy, technical audits, GEO/AEO optimization, analytics, and automation.</p>
       </div>
 
       <div class="exp-stack">
-        <div class="exp-item">
+        <div class="exp-item tilt-3d reveal-3d">
           <div class="exp-top">
             <div>
               <div class="exp-title">SR. SEO Executive</div>
@@ -883,7 +1138,7 @@
           </ul>
         </div>
 
-        <div class="exp-item">
+        <div class="exp-item tilt-3d reveal-3d">
           <div class="exp-top">
             <div>
               <div class="exp-title">SEO Executive</div>
@@ -901,7 +1156,7 @@
           </ul>
         </div>
 
-        <div class="exp-item">
+        <div class="exp-item tilt-3d reveal-3d">
           <div class="exp-top">
             <div>
               <div class="exp-title">SEO Executive</div>
@@ -921,7 +1176,7 @@
           </ul>
         </div>
 
-        <div class="exp-item">
+        <div class="exp-item tilt-3d reveal-3d">
           <div class="exp-top">
             <div>
               <div class="exp-title">Junior SEO Executive</div>
@@ -944,62 +1199,62 @@
   <!-- How I Work – SEO Workflow Section -->
   <section id="workflow">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal-3d">
         <span class="eyebrow">Process &amp; Execution</span>
         <h2>How I Work – SEO Workflow</h2>
         <p>A structured 9-step methodology from initial discovery and technical auditing to tracking, reporting, and continuous optimization.</p>
       </div>
 
       <div class="workflow-grid">
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">1</span>
           <h3>Business &amp; Website Understanding</h3>
           <p>Understand the business model, target audience, services, website structure and business goals.</p>
         </div>
 
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">2</span>
           <h3>SEO Audit &amp; Analysis</h3>
           <p>Review technical SEO, on-page SEO, website performance, crawlability, indexability and existing issues.</p>
         </div>
 
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">3</span>
           <h3>Keyword &amp; Competitor Research</h3>
           <p>Research relevant keywords, search intent, competitors and organic search opportunities.</p>
         </div>
 
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">4</span>
           <h3>SEO Strategy Development</h3>
           <p>Create a practical SEO strategy based on business goals, keyword opportunities and competitor analysis.</p>
         </div>
 
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">5</span>
           <h3>On-Page &amp; Technical Optimization</h3>
           <p>Improve website structure, metadata, content, internal linking, technical health and user experience.</p>
         </div>
 
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">6</span>
           <h3>Content &amp; Off-Page SEO</h3>
           <p>Identify content opportunities and build relevant, ethical backlink opportunities.</p>
         </div>
 
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">7</span>
           <h3>Local &amp; International SEO</h3>
           <p>Improve local search visibility, Google Business Profile optimization and international targeting where relevant.</p>
         </div>
 
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">8</span>
           <h3>Performance Tracking &amp; Reporting</h3>
           <p>Monitor organic traffic, impressions, clicks, rankings and conversions using Google Search Console and GA4.</p>
         </div>
 
-        <div class="workflow-card">
+        <div class="workflow-card tilt-3d reveal-3d">
           <span class="step-num">9</span>
           <h3>Continuous Improvement</h3>
           <p>Analyze performance, identify new opportunities and refine the SEO strategy.</p>
@@ -1011,14 +1266,15 @@
   <!-- Proven Results Case Studies Section -->
   <section id="case-studies" class="section-alt">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal-3d">
         <span class="eyebrow">Portfolio Highlights</span>
         <h2>Proven Results Case Studies</h2>
         <p>Industry-focused SEO work across recruitment, e-commerce, healthcare, dental, hospitality, and photography.</p>
       </div>
 
       <div class="cases-grid">
-        <div class="case-card">
+        <!-- 01 -->
+        <div class="case-card tilt-3d reveal-3d">
           <div>
             <div class="case-top">
               <span class="case-index">01</span>
@@ -1032,21 +1288,23 @@
           <div class="case-ref">rent-awesome-people.de</div>
         </div>
 
-        <div class="case-card">
+        <!-- 02 -->
+        <div class="case-card tilt-3d reveal-3d">
           <div>
             <div class="case-top">
               <span class="case-index">02</span>
               <span class="case-industry">Industry: E-commerce &amp; EMF Protection Products</span>
             </div>
-            <h3>ESMOG-Shop</h3>
+            <h3>ESMOĞ-Shop</h3>
             <p class="case-detail"><strong>Goal:</strong> Increase organic visibility and attract potential customers searching for EMF protection products.</p>
             <p class="case-detail"><strong>SEO Focus:</strong> E-commerce SEO, product and category page optimization, transactional keyword targeting, and technical SEO.</p>
             <p class="case-detail"><strong>Results:</strong> The website has an extensive product-category structure covering shielding products, fabrics, clothing, measuring equipment, and accessories. German and English versions also provide opportunities to target different language-based search audiences.</p>
           </div>
-          <div class="case-ref">ESMOG-Shop</div>
+          <div class="case-ref">ESMOĞ-Shop</div>
         </div>
 
-        <div class="case-card">
+        <!-- 03 -->
+        <div class="case-card tilt-3d reveal-3d">
           <div>
             <div class="case-top">
               <span class="case-index">03</span>
@@ -1060,7 +1318,8 @@
           <div class="case-ref">32 Dental Practice</div>
         </div>
 
-        <div class="case-card">
+        <!-- 04 -->
+        <div class="case-card tilt-3d reveal-3d">
           <div>
             <div class="case-top">
               <span class="case-index">04</span>
@@ -1074,7 +1333,8 @@
           <div class="case-ref">Riverside</div>
         </div>
 
-        <div class="case-card">
+        <!-- 05 -->
+        <div class="case-card tilt-3d reveal-3d">
           <div>
             <div class="case-top">
               <span class="case-index">05</span>
@@ -1088,7 +1348,8 @@
           <div class="case-ref">Lovelace Family Dentistry</div>
         </div>
 
-        <div class="case-card">
+        <!-- 06 -->
+        <div class="case-card tilt-3d reveal-3d">
           <div>
             <div class="case-top">
               <span class="case-index">06</span>
@@ -1102,7 +1363,8 @@
           <div class="case-ref">Tourbier</div>
         </div>
 
-        <div class="case-card">
+        <!-- 07 -->
+        <div class="case-card tilt-3d reveal-3d">
           <div>
             <div class="case-top">
               <span class="case-index">07</span>
@@ -1116,7 +1378,8 @@
           <div class="case-ref">Peninsula Dental Implant Center</div>
         </div>
 
-        <div class="case-card">
+        <!-- 08 -->
+        <div class="case-card tilt-3d reveal-3d">
           <div>
             <div class="case-top">
               <span class="case-index">08</span>
@@ -1139,17 +1402,127 @@
       <div class="footer-grid">
         <div class="footer-brand">Kanu Makvana</div>
         <div class="footer-links">
+          <a href="#summary">Summary</a>
+          <a href="#skills">Skills &amp; Tools</a>
+          <a href="#experience">Experience</a>
+          <a href="#workflow">SEO Workflow</a>
+          <a href="#case-studies">Case Studies</a>
           <a href="mailto:kanksinhmakvana@gmail.com">kanksinhmakvana@gmail.com</a>
-          <a href="tel:+917096375913">+91 70963 75913</a>
           <a href="https://www.linkedin.com/in/kanu-makvana/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <span>Ahmedabad, Gujarat</span>
         </div>
       </div>
       <div class="footer-bottom">
-        © 2026 Kanu Makvana · Hosted on GitHub Pages
+        &copy; 2026 Kanu Makvana · Sr. SEO Executive | GEO &amp; AEO Specialist · Ahmedabad, Gujarat
       </div>
     </div>
   </footer>
 
+  <!-- 3D Interactions & Three.js Hero Animation Script -->
+  <script>
+    // 1. Three.js 3D Search & AI Knowledge Network in Hero Section
+    (function initHero3D() {
+      const canvas = document.getElementById('hero-3d-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+      camera.position.z = 32;
+
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+      // Wireframe 3D Icosahedron (Represents Global Search & AI Entity Graph)
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const geo = new THREE.IcosahedronGeometry(14, 1);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x7dd3fc,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.22
+      });
+      const mesh = new THREE.Mesh(geo, wireMat);
+      mesh.position.set(10, 0, -4);
+      group.add(mesh);
+
+      // Glowing Particles around the Sphere
+      const particlesCount = 90;
+      const positions = new Float32Array(particlesCount * 3);
+      for (let i = 0; i < particlesCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 58;
+        positions[i + 1] = (Math.random() - 0.5) * 34;
+        positions[i + 2] = (Math.random() - 0.5) * 28;
+      }
+
+      const partGeo = new THREE.BufferGeometry();
+      partGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const partMat = new THREE.PointsMaterial({
+        color: 0xbae6fd,
+        size: 0.35,
+        transparent: true,
+        opacity: 0.75
+      });
+      const particles = new THREE.Points(partGeo, partMat);
+      group.add(particles);
+
+      let mouseX = 0;
+      let mouseY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+      });
+
+      window.addEventListener('resize', () => {
+        const hero = document.querySelector('.hero');
+        if (!hero) return;
+        camera.aspect = hero.clientWidth / hero.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(hero.clientWidth, hero.clientHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        mesh.rotation.y += 0.0025;
+        mesh.rotation.x += 0.0012;
+        particles.rotation.y -= 0.001;
+        group.rotation.y += (mouseX - group.rotation.y) * 0.05;
+        group.rotation.x += (mouseY - group.rotation.x) * 0.05;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    // 2. Interactive 3D Mouse Tilt on Cards
+    document.querySelectorAll('.tilt-3d').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -4;
+        const rotateY = ((x - centerX) / centerX) * 4;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)';
+      });
+    });
+
+    // 3. 3D Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal-3d').forEach((el) => observer.observe(el));
+  </script>
 </body>
 </html>
